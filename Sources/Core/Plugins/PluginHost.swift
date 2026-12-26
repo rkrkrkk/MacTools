@@ -2418,6 +2418,12 @@ final class PluginHost: ObservableObject {
             return true
         }
 
+        if item.layout != .workspace,
+           item.actionShortcutSettingsConfiguration != nil,
+           target.entryID == PluginActionShortcutSettingsConfiguration.settingsSearchEntryID {
+            return true
+        }
+
         return item.hasPluginContent
             && pluginSettingsSearchItems.contains {
                 $0.pluginID == target.pluginID
