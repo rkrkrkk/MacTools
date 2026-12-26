@@ -3,4 +3,4 @@ release: plugin
 type: changed
 ---
 
-System Data, IP Overview, and Fan Control wait until you view or use them before scanning storage, checking network addresses, or polling fan sensors.
+System Data, IP Overview, and Fan Control defer startup polling until viewed, while Disk Clean, Storage Explorer, Launch Control, Xcode Clean, and Power Status scan faster with less background work.
