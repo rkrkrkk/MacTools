@@ -182,10 +182,6 @@ final class AIUsageViewModel: ObservableObject {
         }
     }
 
-    var canRefreshManually: Bool {
-        isActive && activityAllowsWork && task == nil && !refreshableProviders(manual: true, at: now()).isEmpty
-    }
-
     func refresh(manual: Bool = false) {
         _ = startRefresh(manual: manual)
     }

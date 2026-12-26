@@ -1,7 +1,7 @@
 ---
 release: plugin
-type: added
-area: AI Usage
+type: changed
+area: Quick Actions
 ---
 
-Add quick actions to refresh AI usage quotas and toggle the menu-bar summary.
+Add AI Usage quick actions and refine availability and error handling for System Mute, Display Resolution, Appearance, Auto-Hide Dock, Microphone Mute, Night Shift, True Tone, and Auto-Hide Menu Bar.

@@ -165,9 +165,6 @@ final class AIUsagePlugin: MacToolsPlugin, PluginActionProviding, PluginSettings
             guard !model.preferences.queryableProviders.isEmpty else {
                 return .unavailable(strings.text("action.refresh.unavailable", "请先在设置中启用服务并允许读取凭据。"))
             }
-            guard model.canRefreshManually else {
-                return .unavailable(PluginKitLocalization.actionUnavailable)
-            }
             return .available
         case ActionID.toggleMenuBar:
             guard !model.preferences.enabledProviders.isEmpty || model.preferences.showsMenuBar else {
@@ -189,14 +186,14 @@ final class AIUsagePlugin: MacToolsPlugin, PluginActionProviding, PluginSettings
         switch invocation.reference.key.actionID {
         case ActionID.refresh:
             return ActionExecutionHandle { [weak self] in
-                guard let self else { return .cancelled }
+                guard let self, !Task.isCancelled else { return .cancelled }
                 switch await self.model.refreshAndAwait(manual: true) {
                 case .startedSucceeded:
                     return .succeeded()
                 case let .startedFailed(failures):
                     return .failed(message: self.refreshFailureMessage(for: failures))
                 case .skipped:
-                    return .failed(message: self.strings.text("action.refresh.unavailable", "请先在设置中启用服务并允许读取凭据。"))
+                    return .failed(message: self.skippedRefreshMessage())
                 case .cancelled:
                     return .cancelled
                 }
@@ -217,6 +214,16 @@ final class AIUsagePlugin: MacToolsPlugin, PluginActionProviding, PluginSettings
         default:
             return ActionExecutionHandle { .failed(message: PluginKitLocalization.actionUnavailable) }
         }
+    }
+
+    private func skippedRefreshMessage() -> String {
+        guard active else {
+            return strings.text("action.refresh.inactive", "AI 用量尚未启动。")
+        }
+        guard !model.preferences.queryableProviders.isEmpty else {
+            return strings.text("action.refresh.unavailable", "请先在设置中启用服务并允许读取凭据。")
+        }
+        return PluginKitLocalization.actionUnavailable
     }
 
     private func refreshFailureMessage(for failures: [AIUsageProviderFailure]) -> String {

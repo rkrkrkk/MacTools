@@ -261,14 +261,32 @@ final class AIUsageViewModelTests: XCTestCase {
 
         enable(model)
         await settle(model)
+        XCTAssertEqual(plugin.actionAvailability(for: refreshRef), .available)
+        let cooldownHandle = try plugin.beginAction(ActionInvocation(reference: refreshRef, source: .actionGrid, mode: .background))
+        let cooldownResult = await cooldownHandle.result()
+        XCTAssertEqual(cooldownResult, .failed(message: PluginKitLocalization.actionUnavailable))
+        var count = await client.count
+        XCTAssertEqual(count, 1)
+
+        date.addTimeInterval(61)
+        let revokedHandle = try plugin.beginAction(ActionInvocation(reference: refreshRef, source: .actionGrid, mode: .background))
+        model.updatePreferences { $0.allowsCredentialAccess = false }
+        let revokedResult = await revokedHandle.result()
+        XCTAssertEqual(
+            revokedResult,
+            .failed(message: plugin.strings.text("action.refresh.unavailable", "请先在设置中启用服务并允许读取凭据。"))
+        )
         XCTAssertFalse(plugin.actionAvailability(for: refreshRef).isAvailable)
+
+        model.updatePreferences { $0.allowsCredentialAccess = true }
+        await settle(model)
         date.addTimeInterval(61)
         XCTAssertEqual(plugin.actionAvailability(for: refreshRef), .available)
         let refreshHandle = try plugin.beginAction(ActionInvocation(reference: refreshRef, source: .actionGrid, mode: .background))
         let refreshResult = await refreshHandle.result()
         XCTAssertEqual(refreshResult, .succeeded())
-        let count = await client.count
-        XCTAssertEqual(count, 2)
+        count = await client.count
+        XCTAssertEqual(count, 3)
 
         await client.setResult(.failure(.network))
         date.addTimeInterval(61)
