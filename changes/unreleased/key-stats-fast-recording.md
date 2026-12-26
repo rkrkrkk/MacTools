@@ -1,7 +1,6 @@
 ---
 release: plugin
 type: changed
-area: Key Stats
 ---
 
-Reduce CPU overhead while recording frequent key presses and formatting statistics.
+Reduce CPU overhead on interactive hot paths in Key Stats, Activity Bar, Apple Music Lyrics, Mac Settings, Auto Input, Trackpad Gestures, and Window Layouts.
