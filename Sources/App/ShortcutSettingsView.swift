@@ -140,13 +140,13 @@ struct ActionShortcutSettingsView: View {
     @ObservedObject var navigationCoordinator: SettingsNavigationCoordinator
     @State private var query = ""
     @State private var filter: ActionShortcutFilter = .all
-    @State private var groups: [ActionShortcutGroup] = []
-    @State private var countsByFilter: [ActionShortcutFilter: Int] = [:]
-    @State private var hasEvaluatedFilter = false
+    @State private var filterEvaluation: ActionShortcutCatalogFilterEvaluation?
     @State private var pendingReplacement: PendingActionShortcutReplacement?
     @FocusState private var isSearchFocused: Bool
 
     var body: some View {
+        let currentEvaluation = filterEvaluation ?? evaluateFilter()
+
         ScrollView {
             LazyVStack(
                 alignment: .leading,
@@ -154,7 +154,7 @@ struct ActionShortcutSettingsView: View {
             ) {
                 introduction
                 appIntentsCard
-                controls
+                controls(countsByFilter: currentEvaluation.countsByFilter)
 
                 if let error = pluginHost.actionShortcutLoadError {
                     Label(error, systemImage: "exclamationmark.triangle.fill")
@@ -165,7 +165,7 @@ struct ActionShortcutSettingsView: View {
                         .pluginSettingsCardBackground(.standard)
                 }
 
-                if groups.isEmpty {
+                if currentEvaluation.groups.isEmpty {
                     ContentUnavailableView(
                         FeatureL10n.string("没有匹配的操作"),
                         systemImage: "command",
@@ -173,7 +173,7 @@ struct ActionShortcutSettingsView: View {
                     )
                     .frame(maxWidth: .infinity, minHeight: 220)
                 } else {
-                    ForEach(groups, id: \.providerID) { group in
+                    ForEach(currentEvaluation.groups, id: \.providerID) { group in
                         actionGroup(group)
                     }
                 }
@@ -269,16 +269,8 @@ struct ActionShortcutSettingsView: View {
         .pluginSettingsCardBackground(.standard)
     }
 
-    private var controls: some View {
-        let displayedCounts = hasEvaluatedFilter
-            ? countsByFilter
-            : ActionShortcutCatalogFilterEvaluation.evaluate(
-                items: pluginHost.actionShortcutCatalogItems,
-                query: query,
-                filter: filter
-            ).countsByFilter
-
-        return SettingsSearchFilterBar(
+    private func controls(countsByFilter: [ActionShortcutFilter: Int]) -> some View {
+        SettingsSearchFilterBar(
             searchText: $query,
             isSearchFocused: $isSearchFocused,
             searchPrompt: FeatureL10n.string("搜索操作、插件或快捷键"),
@@ -296,7 +288,7 @@ struct ActionShortcutSettingsView: View {
                         title: option.title,
                         systemImage: option.systemImage,
                         iconTint: option.iconTint,
-                        count: displayedCounts[option] ?? 0,
+                        count: countsByFilter[option] ?? 0,
                         isSelected: filter == option,
                         accessibilityIdentifier: "mactools.actions.filter.\(option.rawValue)",
                         action: { filter = option }
@@ -306,15 +298,16 @@ struct ActionShortcutSettingsView: View {
         }
     }
 
-    private func refreshGroups() {
-        let evaluation = ActionShortcutCatalogFilterEvaluation.evaluate(
+    private func evaluateFilter() -> ActionShortcutCatalogFilterEvaluation {
+        ActionShortcutCatalogFilterEvaluation.evaluate(
             items: pluginHost.actionShortcutCatalogItems,
             query: query,
             filter: filter
         )
-        groups = evaluation.groups
-        countsByFilter = evaluation.countsByFilter
-        hasEvaluatedFilter = true
+    }
+
+    private func refreshGroups() {
+        filterEvaluation = evaluateFilter()
     }
 
     private func actionGroup(_ group: ActionShortcutGroup) -> some View {

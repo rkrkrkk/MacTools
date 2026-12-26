@@ -256,9 +256,8 @@ struct MacToolsSearchIndex {
             score += 500
         }
 
-        let keywordsContainsQuery: Bool
+        let matchesKeywords: Bool
         let allTokensInTitle: Bool
-        let allTokensInKeywords: Bool
 
         if isSingleToken {
             if titleContains {
@@ -270,13 +269,12 @@ struct MacToolsSearchIndex {
             if !item.normalizedDetail.isEmpty, item.normalizedDetail.contains(query) {
                 score += 50
             }
-            keywordsContainsQuery = !item.normalizedKeywords.isEmpty
+            matchesKeywords = !item.normalizedKeywords.isEmpty
                 && item.normalizedKeywords.contains(query)
-            if keywordsContainsQuery {
+            if matchesKeywords {
                 score += 30
             }
             allTokensInTitle = titleContains
-            allTokensInKeywords = keywordsContainsQuery
         } else {
             var titleHits = 0
             var keywordHits = 0
@@ -301,14 +299,12 @@ struct MacToolsSearchIndex {
                 }
             }
             allTokensInTitle = titleContains || titleHits == tokens.count
-            allTokensInKeywords = keywordHits == tokens.count
-            keywordsContainsQuery = allTokensInKeywords
+            matchesKeywords = keywordHits == tokens.count
                 || (hasKeywords && item.normalizedKeywords.contains(query))
         }
 
         let tier: MatchTier
         if role == .marketplaceCapability, allTokensInTitle {
-            // Informational capabilities must not outrank ordinary title matches.
             tier = .keyword
         } else if titleEquals {
             tier = .exactTitle
@@ -316,7 +312,7 @@ struct MacToolsSearchIndex {
             tier = .titlePrefix
         } else if allTokensInTitle {
             tier = .title
-        } else if keywordsContainsQuery || allTokensInKeywords {
+        } else if matchesKeywords {
             tier = .keyword
         } else {
             tier = .supportingText
