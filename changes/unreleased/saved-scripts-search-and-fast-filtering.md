@@ -1,7 +1,7 @@
 ---
 release: plugin
-type: changed
-area: Saved Scripts
+type: added
+area: Plugins
 ---
 
-Saved Scripts now supports filtering by script type, multi-term search across names, folders, and script source, and Settings search navigation. Stale run output is also cleaned up automatically after restoring a backup.
+Added Settings search across 22 plugins, inline search in Saved Scripts, Action Grid, App Hotkey, and Input Remapping, and Zsh Config Find Bar support. Saved Scripts also clears stale output on restore.
