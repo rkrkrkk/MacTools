@@ -705,13 +705,13 @@ final class PowerStatusPluginTests: XCTestCase {
 
     func testAppEnergyRankingKeepsFiveHeaviestAboveThresholdAndBreaksTiesByName() {
         let apps: [(pid: Int32, id: String, name: String, deltaNanojoules: UInt64)] = [
-            (1, "a", "Alpha", 50_000_000),
-            (2, "b", "Bravo", 1_200_000_000),
-            (3, "c", "Charlie", 300_000_000),
-            (4, "d", "Delta", 900_000_000),
-            (5, "e", "Echo", 600_000_000),
-            (6, "f", "Foxtrot", 600_000_000),
-            (7, "g", "Golf", 10_000_000),
+            (10, "a", "Alpha", 50_000_000),
+            (20, "b", "Bravo", 1_200_000_000),
+            (30, "c", "Charlie", 300_000_000),
+            (40, "d", "Delta", 900_000_000),
+            (50, "e", "Echo", 600_000_000),
+            (60, "f", "Foxtrot", 600_000_000),
+            (70, "g", "Golf", 10_000_000),
         ]
         let identities = apps.map {
             PowerStatusAppIdentity(pid: $0.pid, bundleID: $0.id, name: $0.name, isRegular: true)
