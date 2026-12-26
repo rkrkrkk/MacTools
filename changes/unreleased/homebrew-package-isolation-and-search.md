@@ -1,7 +1,7 @@
 ---
 release: plugin
 type: fixed
-area: Homebrew
+area: Plugins
 ---
 
-Keep formula and cask metadata separate when they share a name, and let newer or cleared searches replace stale in-flight searches.
+Fix reliability, cancellation, and error handling across AI Assistant, Device Battery, Display Volume, Dock Click Minimize, Eject Disk, Empty Trash, Homebrew, Quit Apps, Screenshot, and Window Switcher.

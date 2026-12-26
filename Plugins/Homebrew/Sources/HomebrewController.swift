@@ -497,22 +497,20 @@ public final class HomebrewController: ObservableObject {
         guard searchQuery != trimmed || searchResults.isEmpty else { return }
 
         let hadInFlightSearch = searchTask != nil || searchOperationID != nil
-        let previousTask = searchTask
-        previousTask?.cancel()
+        searchTask?.cancel()
         searchQuery = trimmed
         isSearching = true
         searchResults.removeAll()
         let operationID = UUID()
         searchOperationID = operationID
         let tempRunner = self.runner
-        let shouldCancelRunner = hadInFlightSearch && !isBusy
         let priorCancel = pendingSearchCancellationTask
         pendingSearchCancellationTask = nil
         pendingSearchCancellationID = nil
         searchTask = Task { [weak self] in
             await priorCancel?.value
             guard let self, !Task.isCancelled, self.searchOperationID == operationID else { return }
-            if shouldCancelRunner, !self.isBusy {
+            if hadInFlightSearch, !self.isBusy {
                 await tempRunner.cancel()
             }
             guard !Task.isCancelled, self.searchOperationID == operationID else { return }
